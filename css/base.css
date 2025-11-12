@@ -1,0 +1,34 @@
+/* Reset básico */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+  font-family: 'Cormorant Garamond', 'Montserrat' sans-serif;
+  font-weight: 400;
+  color: #1a1a2e;
+  line-height: 1.7;
+  min-height: 100vh;
+  position: relative;
+}
+
+header, nav, main, section, footer {
+  display: block;
+}
+
+/* Cores principais */
+:root {
+  --navy-deep: #0a1128;
+  --navy-medium: #1a2238;
+  --navy-light: #2d3561;
+  --gold-elegant: #d4af37;
+  --gold-light: #f0d98c;
+  --white-pure: #ffffff;
+  --white-soft: #f8f9fa;
+  --shadow-color: rgba(10, 17, 40, 0.15);
+}

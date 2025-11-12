@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - 𝄞Somelier</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/componente.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header>
+  <h1>Login - 𝄞Somelier</h1>
+</header>
+<main>
+  <form id="loginForm">
+    <label for="email">E-mail</label>
+    <input type="email" id="email" required>
+
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" required>
+
+    <button type="submit">Entrar</button>
+    <p style="margin-top:10px;">Não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+  </form>
+</main>
+<footer>
+  &copy; 2025 𝄞Somelier
+</footer>
+<script>
+  // Função de login simulado
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // impede o reload da página
+
+    const email = document.getElementById('email').value;
+    const senha = document.getElementById('senha').value;
+
+    // Simulação de validação
+    if (email && senha) {
+      alert('Login realizado com sucesso!');
+      // Redireciona para o dashboard
+      window.location.href = 'dashboard.html';
+    } else {
+      alert('Preencha todos os campos.');
+    }
+  });
+</script>
+</body>
+</html>

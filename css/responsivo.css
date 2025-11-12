@@ -1,0 +1,158 @@
+/* 🔥 Responsividade Ajustada e Aprimorada */
+
+/* Tablets e celulares grandes */
+@media (max-width: 768px) {
+
+  body {
+    font-size: 15px;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  header {
+    padding: 22px 12px;
+    text-align: center;
+  }
+
+  header h1 {
+    font-size: 1.7rem;
+    letter-spacing: 0.5px;
+  }
+
+  main {
+    padding: 25px 12px;
+  }
+
+  section {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  /* Botão estilo APP */
+  button, .btn {
+    width: auto !important;
+    display: inline-block;
+    min-width: 0 !important;
+    max-width: 95%;
+    margin: 14px auto 0 auto;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    text-align: center;
+    border-radius: 12px;
+    box-sizing: border-box;
+    letter-spacing: 0.3px !important;
+  }
+
+  form {
+    max-width: 500px;
+    width: 100%;
+    padding: 28px 20px;
+    margin: 0 auto;
+    border-radius: 12px;
+  }
+
+  form label {
+    font-size: 0.95rem;
+  }
+
+  form input {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    font-size: 16px;
+  }
+
+  footer {
+    padding: 18px 12px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+}
+
+/* 📱 Smartphones médios */
+@media (max-width: 480px) {
+
+  header h1 {
+    font-size: 1.45rem;
+  }
+
+  main {
+    padding: 22px 10px;
+  }
+
+  section {
+    padding: 0 8px;
+  }
+
+  form {
+    padding: 25px 16px;
+  }
+
+  button, .btn {
+    width: auto !important;
+    display: inline-block;
+    min-width: 0 !important;
+    max-width: 96%;
+    margin: 14px auto 0;
+    padding: 10px 12px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    letter-spacing: 0.2px !important;
+  }
+}
+
+/* 📱 iPhone 6/7/8 (375px) */
+@media (max-width: 375px) {
+  
+  button, .btn {
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 9px 10px;
+    font-size: 0.65rem;
+    max-width: 97%;
+    letter-spacing: 0.1px !important;
+  }
+}
+
+/* 📱 iPhone SE/5 (320px) */
+@media (max-width: 320px) {
+  
+  header {
+    padding: 18px 8px;
+  }
+
+  header h1 {
+    font-size: 1.2rem;
+  }
+
+  form {
+    padding: 20px 12px;
+  }
+
+  form label {
+    font-size: 0.85rem;
+  }
+
+  form input {
+    padding: 10px;
+    font-size: 15px;
+  }
+
+  button, .btn {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 98%;
+    margin: 12px auto 0;
+    padding: 8px 8px;
+    font-size: 0.6rem;
+    white-space: nowrap;
+    letter-spacing: 0px !important;
+  }
+
+  form p {
+    font-size: 0.83rem;
+  }
+}

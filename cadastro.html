@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro - 𝄞Somelier</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/componente.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header>
+  <h1>Cadastro - <span class="logo"><span class="som">𝄞Som</span>elier</span></h1>
+</header>
+
+<main>
+  <form id="form-cadastro">
+    <label for="nome">Nome</label>
+    <input type="text" id="nome" required>
+
+    <label for="email">E-mail</label>
+    <input type="email" id="email" required>
+
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" required>
+
+    <label for="confirma">Confirmar Senha</label>
+    <input type="password" id="confirma" required>
+
+    <button type="submit">Cadastrar</button>
+    <p style="margin-top:10px;">Já tem conta? <a href="login.html">Entrar</a></p>
+  </form>
+</main>
+
+<script>
+  const form = document.getElementById('form-cadastro');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const senha = document.getElementById('senha').value;
+    const confirma = document.getElementById('confirma').value;
+
+    if (senha !== confirma) {
+      alert('As senhas não coincidem!');
+      return;
+    }
+
+    let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+
+    // Adiciona novo usuário
+    usuarios.push({ nome, email, senha });
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+    alert('Cadastro realizado com sucesso! Você será redirecionado para o login.');
+    
+    // Redireciona para login
+    window.location.href = "login.html";
+  });
+</script>
+  <footer>
+    &copy; 2025 𝄞Somelier
+  </footer>
+</body>
+</html>

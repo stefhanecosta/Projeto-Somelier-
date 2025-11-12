@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Votação de Músicas - 𝄞Somelier</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/componente.css">
+  <link rel="stylesheet" href="css/votacao.css">
+  <link rel="stylesheet" href="css/responsivo.css">
+</head>
+<body>
+<header>
+  <h1>Votação de Músicas - 𝄞Somelier</h1>
+</header>
+
+<main>
+  <section class="votacao-container">
+    <!-- SE NÃO HÁ EVENTO ESPECÍFICO NA URL, MOSTRA LISTA DE EVENTOS -->
+    <div id="lista-eventos-publicos" style="display: none;">
+      <h2>Eventos Disponíveis para Votação</h2>
+      <div id="grid-eventos"></div>
+    </div>
+
+    <!-- SE HÁ EVENTO ESPECÍFICO NA URL, MOSTRA VOTAÇÃO -->
+    <div id="votacao-especifica">
+      <div id="info-evento"></div>
+      <div id="interface-votacao"></div>
+      <div id="ja-votou" style="display: none;">
+        <div class="mensagem-ja-votou">
+          <h3>✅ Você já votou!</h3>
+          <p>Obrigado por participar da votação. Cada pessoa pode votar apenas uma vez.</p>
+          <div id="resultado-pessoal"></div>
+          <button onclick="window.location.href='votacao.html'" class="btn-voltar">Voltar para Eventos</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sem-eventos" style="display: none;">
+      <div class="sem-eventos">
+        <h3>Nenhum evento publicado</h3>
+        <p>Ainda não há eventos disponíveis para votação.</p>
+        <p>Os cantores precisam publicar seus eventos primeiro.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Pega o ID do evento da URL (se existir)
+  const urlParams = new URLSearchParams(window.location.search);
+  const eventoId = parseInt(urlParams.get('evento'));
+  
+  // Sistema de votação único por pessoa
+  let votos = JSON.parse(localStorage.getItem('votos')) || {};
+  let votosPorPessoa = JSON.parse(localStorage.getItem('votosPorPessoa')) || {};
+  let eventosPublicados = JSON.parse(localStorage.getItem('eventosPublicados')) || [];
+  let eventoEspecifico = null;
+
+  // Gera um ID único para este navegador (simula um usuário)
+  function getUserId() {
+    let userId = localStorage.getItem('userId');
+    if (!userId) {
+      userId = 'user_' + Math.random().toString(36).substr(2, 9);
+      localStorage.setItem('userId', userId);
+    }
+    return userId;
+  }
+
+  const userId = getUserId();
+
+  function inicializarVotacao() {
+    // Se não há eventos publicados, mostra mensagem
+    if (eventosPublicados.length === 0) {
+      document.getElementById('sem-eventos').style.display = 'block';
+      document.getElementById('votacao-especifica').style.display = 'none';
+      document.getElementById('lista-eventos-publicos').style.display = 'none';
+      return;
+    }
+
+    // Se há um evento específico na URL, mostra a votação dele
+    if (!isNaN(eventoId) && eventoId >= 0) {
+      carregarVotacaoEspecifica();
+    } else {
+      // Se não há evento específico, mostra lista de eventos
+      mostrarListaEventos();
+    }
+  }
+
+  function mostrarListaEventos() {
+    document.getElementById('lista-eventos-publicos').style.display = 'block';
+    document.getElementById('votacao-especifica').style.display = 'none';
+    document.getElementById('sem-eventos').style.display = 'none';
+
+    const gridEventos = document.getElementById('grid-eventos');
+    gridEventos.innerHTML = '';
+
+    eventosPublicados.forEach((ep) => {
+      const eventoCard = document.createElement('div');
+      eventoCard.className = 'evento-card-publico';
+      eventoCard.onclick = () => window.location.href = `votacao.html?evento=${ep.id}`;
+
+      eventoCard.innerHTML = `
+        <div class="evento-card-content">
+          <h3>${ep.titulo}</h3>
+          <p class="evento-data">📅 ${ep.data ? new Date(ep.data).toLocaleString('pt-BR') : 'Data não informada'}</p>
+          <p class="evento-descricao">${ep.descricao}</p>
+          ${ep.categoria ? `<span class="evento-tag">${ep.categoria}</span>` : ''}
+          <div class="musicas-preview">
+            <strong>${ep.musicas.length} música${ep.musicas.length !== 1 ? 's' : ''} para votar</strong>
+          </div>
+          <button class="btn-participar">Participar da Votação</button>
+        </div>
+      `;
+
+      gridEventos.appendChild(eventoCard);
+    });
+  }
+
+  function carregarVotacaoEspecifica() {
+    document.getElementById('lista-eventos-publicos').style.display = 'none';
+    document.getElementById('votacao-especifica').style.display = 'block';
+
+    // VERIFICA SE O EVENTO ESTÁ PUBLICADO
+    const eventoPublicado = eventosPublicados.find(ep => ep.id === eventoId);
+    if (!eventoPublicado) {
+      document.getElementById('info-evento').innerHTML = `
+        <div class="erro">
+          <h3>⛔ Evento Não Disponível</h3>
+          <p>Este evento não está publicado ou não existe mais.</p>
+          <a href="votacao.html" class="btn-voltar">Ver Eventos Disponíveis</a>
+        </div>
+      `;
+      return;
+    }
+
+    // USA O EVENTO DOS EVENTOS PUBLICADOS (não do localStorage de eventos)
+    eventoEspecifico = eventoPublicado;
+    
+    // Exibe informações do evento
+    document.getElementById('info-evento').innerHTML = `
+      <div class="info-evento-card">
+        <h2>${eventoEspecifico.titulo || 'Evento sem título'}</h2>
+        <p class="evento-data">📅 ${eventoEspecifico.data ? new Date(eventoEspecifico.data).toLocaleString('pt-BR') : 'Data não informada'}</p>
+        <p class="evento-descricao">${eventoEspecifico.descricao || 'Descrição não informada'}</p>
+        ${eventoEspecifico.categoria ? `<span class="evento-tag">${eventoEspecifico.categoria}</span>` : ''}
+      </div>
+    `;
+
+    // Verifica se há músicas para votar
+    if (!eventoEspecifico.musicas || eventoEspecifico.musicas.length < 2) {
+      document.getElementById('interface-votacao').innerHTML = `
+        <div class="sem-musicas">
+          <p>❌ Este evento não tem músicas suficientes para votação.</p>
+        </div>
+      `;
+      return;
+    }
+
+    // Verifica se esta pessoa já votou
+    if (jaVotou()) {
+      mostrarMensagemJaVotou();
+      return;
+    }
+
+    // Inicializa votos para este evento se não existir
+    if (!votos[eventoId]) {
+      votos[eventoId] = Array(eventoEspecifico.musicas.length).fill(0);
+    }
+
+    // Mostra a interface de votação
+    mostrarInterfaceVotacao();
+  }
+
+  function jaVotou() {
+    return votosPorPessoa[eventoId] && votosPorPessoa[eventoId][userId];
+  }
+
+  function mostrarMensagemJaVotou() {
+    document.getElementById('interface-votacao').style.display = 'none';
+    document.getElementById('ja-votou').style.display = 'block';
+    
+    // Mostra em qual música a pessoa votou (se disponível)
+    const votoPessoal = votosPorPessoa[eventoId] && votosPorPessoa[eventoId][userId];
+    if (votoPessoal && eventoEspecifico.musicas[votoPessoal.musicaIndex]) {
+      const musica = eventoEspecifico.musicas[votoPessoal.musicaIndex];
+      document.getElementById('resultado-pessoal').innerHTML = `
+        <div class="voto-pessoal">
+          <p>Você votou em: <strong>${musica.nome} - ${musica.artista}</strong></p>
+        </div>
+      `;
+    }
+  }
+
+  function mostrarInterfaceVotacao() {
+    const interfaceVotacao = document.getElementById('interface-votacao');
+    
+    // Embaralha as músicas para pares aleatórios
+    const musicasEmbaralhadas = [...eventoEspecifico.musicas]
+      .map((musica, index) => ({ musica, index }))
+      .sort(() => Math.random() - 0.5);
+
+    // Pega duas músicas diferentes para a votação
+    const musica1 = musicasEmbaralhadas[0];
+    const musica2 = musicasEmbaralhadas[1];
+
+    interfaceVotacao.innerHTML = `
+      <div class="instrucoes-votacao">
+        <h3>🎵 Qual música você prefere?</h3>
+        <p>Escolha uma das músicas abaixo. <strong>Você só pode votar uma vez!</strong></p>
+        <div class="aviso-importante">
+          ⚠️ Esta votação é única por pessoa
+        </div>
+      </div>
+      
+      <div class="opcoes-votacao">
+        <div class="opcao-musica" onclick="votarNaMusica(${musica1.index})">
+          <div class="card-musica">
+            <div class="icone-musica">🎵</div>
+            <div class="info-musica-votacao">
+              <h4>${musica1.musica.nome}</h4>
+              <p>${musica1.musica.artista}</p>
+            </div>
+            <div class="botao-votar">VOTAR ✅</div>
+          </div>
+        </div>
+        
+        <div class="separador-votacao">
+          <span>OU</span>
+        </div>
+        
+        <div class="opcao-musica" onclick="votarNaMusica(${musica2.index})">
+          <div class="card-musica">
+            <div class="icone-musica">🎵</div>
+            <div class="info-musica-votacao">
+              <h4>${musica2.musica.nome}</h4>
+              <p>${musica2.musica.artista}</p>
+            </div>
+            <div class="botao-votar">VOTAR ✅</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function votarNaMusica(musicaIndex) {
+    // Verifica novamente se já votou (prevenção)
+    if (jaVotou()) {
+      mostrarMensagemJaVotou();
+      return;
+    }
+
+    // Registra o voto
+    votos[eventoId][musicaIndex]++;
+    localStorage.setItem('votos', JSON.stringify(votos));
+    
+    // Marca que esta pessoa já votou
+    if (!votosPorPessoa[eventoId]) {
+      votosPorPessoa[eventoId] = {};
+    }
+    votosPorPessoa[eventoId][userId] = {
+      musicaIndex: musicaIndex,
+      timestamp: new Date().toISOString()
+    };
+    localStorage.setItem('votosPorPessoa', JSON.stringify(votosPorPessoa));
+
+    // Mostra confirmação
+    mostrarConfirmacaoVoto(musicaIndex);
+  }
+
+  function mostrarConfirmacaoVoto(musicaIndex) {
+    const musica = eventoEspecifico.musicas[musicaIndex];
+    
+    document.getElementById('interface-votacao').style.display = 'none';
+    document.getElementById('ja-votou').style.display = 'block';
+    
+    document.getElementById('resultado-pessoal').innerHTML = `
+      <div class="confirmacao-voto">
+        <div class="voto-sucesso">✅</div>
+        <h4>Voto registrado com sucesso!</h4>
+        <p>Você votou em: <strong>${musica.nome} - ${musica.artista}</strong></p>
+        <p class="agradecimento">Obrigado por participar da votação!</p>
+      </div>
+    `;
+  }
+
+  // Inicializa a votação
+  inicializarVotacao();
+</script>
+  <footer>
+    &copy; 2025 𝄞Somelier
+  </footer>
+</body>
+</html>

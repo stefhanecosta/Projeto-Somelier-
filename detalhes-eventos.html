@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventos - 𝄞Somelier</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/evento.css">
+  <link rel="stylesheet" href="css/componente.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header>
+  <h1>Eventos - 𝄞Somelier</h1>
+</header>
+
+<nav>
+  <a href="index.html">Voltar para Home</a> |
+  <a href="dashboard.html">Cadastrar eventos</a> |
+  <a href="votacao.html">Ver Votação Pública</a>
+</nav>
+
+<main>
+  <section class="eventos-container">
+    <h2>Meus Eventos</h2>
+    <div id="lista-eventos"></div>
+  </section>
+</main>
+
+<script>
+  const lista = document.getElementById('lista-eventos');
+  let eventos = JSON.parse(localStorage.getItem('eventos')) || [];
+  let eventosPublicados = JSON.parse(localStorage.getItem('eventosPublicados')) || [];
+
+  function salvarEventos() {
+    localStorage.setItem('eventos', JSON.stringify(eventos));
+    localStorage.setItem('eventosPublicados', JSON.stringify(eventosPublicados));
+  }
+
+  function carregarEventos() {
+    lista.innerHTML = '';
+
+    if (eventos.length === 0) {
+      lista.innerHTML = '<p>Nenhum evento cadastrado ainda.</p>';
+      return;
+    }
+
+    eventos.forEach((e, index) => {
+      const card = document.createElement('div');
+      card.classList.add('evento-card');
+      
+      // Verifica se o evento está publicado
+      const estaPublicado = eventosPublicados.some(ep => ep.id === index);
+      const statusPublicacao = estaPublicado ? 'publicado' : 'rascunho';
+
+      const titulo = e.titulo || 'Título não informado';
+      const data = e.data ? new Date(e.data).toLocaleString('pt-BR') : 'Data não informada';
+      const descricao = e.descricao || 'Descrição não informada';
+      const categoria = (e.categoria && e.categoria.trim() !== '') ? e.categoria : 'Geral';
+      
+      // Verifica se existem músicas
+      const temMusicas = e.musicas && e.musicas.length > 0;
+      const listaMusicas = temMusicas ? 
+        e.musicas.map(m => `• ${m.nome} - ${m.artista}`).join('<br>') : 
+        'Nenhuma música cadastrada';
+
+      card.innerHTML = `
+        <div class="evento-info">
+          <div class="evento-header">
+            <h3>${titulo}</h3>
+            <span class="status-evento ${statusPublicacao}">
+              ${estaPublicado ? '✅ Publicado' : '📝 Rascunho'}
+            </span>
+          </div>
+          <p class="evento-data">📅 ${data}</p>
+          <p class="evento-descricao">${descricao}</p>
+          ${categoria ? `<span class="evento-tag">${categoria}</span>` : ''}
+          
+          <!-- SEÇÃO DE MÚSICAS -->
+          <div class="secao-musicas-evento">
+            <strong>🎵 Repertório:</strong>
+            <div class="lista-musicas-evento">${listaMusicas}</div>
+          </div>
+
+          <!-- MENSAGEM DE STATUS -->
+          ${estaPublicado ? `
+            <div class="mensagem-publicado">
+              <p>✅ Este evento está publicado e disponível para votação em <a href="votacao.html">votacao.html</a></p>
+            </div>
+          ` : `
+            <div class="mensagem-rascunho">
+              <p>📝 Este evento é um rascunho. Publique para que as pessoas possam votar.</p>
+            </div>
+          `}
+        </div>
+        <div class="evento-botoes-discretos">
+          <button class="btn-pequeno" onclick="visualizarEvento(${index})">Visualizar</button>
+          <button class="btn-pequeno" onclick="editarEvento(${index})">Editar</button>
+          <button class="btn-pequeno" onclick="gerenciarMusicas(${index})">Gerenciar Músicas</button>
+          ${!estaPublicado ? `
+            <button class="btn-pequeno btn-publicar" onclick="publicarEvento(${index})">Publicar</button>
+          ` : `
+            <button class="btn-pequeno btn-despublicar" onclick="despublicarEvento(${index})">Despublicar</button>
+          `}
+          <button class="btn-pequeno" onclick="excluirEvento(${index})">Excluir</button>
+        </div>
+      `;
+
+      lista.appendChild(card);
+    });
+  }
+
+  function publicarEvento(i) {
+    const e = eventos[i];
+    
+    // Verifica se tem pelo menos 2 músicas
+    if (!e.musicas || e.musicas.length < 2) {
+      alert('❌ Para publicar o evento, é necessário ter pelo menos 2 músicas cadastradas!');
+      return;
+    }
+
+    const confirmacao = confirm(`Deseja publicar o evento "${e.titulo}"?\n\nUma vez publicado, o evento ficará disponível para votação pública na página de votação.`);
+    
+    if (confirmacao) {
+      // Adiciona aos eventos publicados
+      const eventoPublicado = {
+        id: i,
+        titulo: e.titulo,
+        data: e.data,
+        descricao: e.descricao,
+        categoria: e.categoria,
+        musicas: e.musicas,
+        dataPublicacao: new Date().toISOString()
+      };
+      
+      // Remove se já existir (evita duplicação)
+      eventosPublicados = eventosPublicados.filter(ep => ep.id !== i);
+      eventosPublicados.push(eventoPublicado);
+      
+      salvarEventos();
+      carregarEventos();
+      alert('✅ Evento publicado com sucesso!\n\nAgora o evento está disponível para votação em votacao.html');
+    }
+  }
+
+  function despublicarEvento(i) {
+    const e = eventos[i];
+    const confirmacao = confirm(`Deseja despublicar o evento "${e.titulo}"?\n\nO evento não ficará mais disponível para votação pública.`);
+    
+    if (confirmacao) {
+      // Remove dos eventos publicados
+      eventosPublicados = eventosPublicados.filter(ep => ep.id !== i);
+      
+      salvarEventos();
+      carregarEventos();
+      alert('✅ Evento despublicado com sucesso!');
+    }
+  }
+
+  function visualizarEvento(i) {
+    const e = eventos[i];
+    const titulo = e.titulo || 'Título não informado';
+    const data = e.data ? new Date(e.data).toLocaleString('pt-BR') : 'Data não informada';
+    const descricao = e.descricao || 'Descrição não informada';
+    const categoria = (e.categoria && e.categoria.trim() !== '') ? e.categoria : 'Geral';
+    
+    // Verifica se está publicado
+    const estaPublicado = eventosPublicados.some(ep => ep.id === i);
+    const status = estaPublicado ? 'Publicado ✅' : 'Rascunho 📝';
+    
+    // Monta lista de músicas para o alerta
+    let listaMusicas = 'Nenhuma música cadastrada';
+    if (e.musicas && e.musicas.length > 0) {
+      listaMusicas = e.musicas.map(m => `🎵 ${m.nome} - ${m.artista}`).join('\n');
+    }
+    
+    alert(`🎵 ${titulo}\n\n🗓 Data: ${data}\n📄 ${descricao}\n🏷 Categoria: ${categoria}\n📢 Status: ${status}\n\n📋 Repertório:\n${listaMusicas}`);
+  }
+
+  function editarEvento(i) {
+    const e = eventos[i];
+    const tituloAtual = e.titulo || '';
+    const dataAtual = e.data || '';
+    const descricaoAtual = e.descricao || '';
+    const categoriaAtual = e.categoria || '';
+    
+    const novoTitulo = prompt("Editar título:", tituloAtual);
+    const novaData = prompt("Editar data (AAAA-MM-DD HH:MM):", dataAtual);
+    const novaDescricao = prompt("Editar descrição:", descricaoAtual);
+    const novaCategoria = prompt("Editar categoria:", categoriaAtual);
+
+    if (novoTitulo !== null && novaData !== null && novaDescricao !== null && novaCategoria !== null) {
+      const categoriaFinal = (novaCategoria.trim() !== '') ? novaCategoria : 'Geral';
+      
+      // Mantém as músicas existentes
+      eventos[i] = { 
+        ...eventos[i], // Mantém todas as propriedades existentes (incluindo músicas)
+        titulo: novoTitulo, 
+        data: novaData, 
+        descricao: novaDescricao, 
+        categoria: categoriaFinal 
+      };
+      
+      // Atualiza também nos eventos publicados se estiver publicado
+      const indexPublicado = eventosPublicados.findIndex(ep => ep.id === i);
+      if (indexPublicado !== -1) {
+        eventosPublicados[indexPublicado] = {
+          ...eventosPublicados[indexPublicado],
+          titulo: novoTitulo,
+          data: novaData,
+          descricao: novaDescricao,
+          categoria: categoriaFinal
+        };
+      }
+      
+      salvarEventos();
+      carregarEventos();
+      alert("Evento atualizado com sucesso!");
+    } else {
+      alert("Edição cancelada.");
+    }
+  }
+
+  function gerenciarMusicas(i) {
+    const e = eventos[i];
+    let musicasAtuais = e.musicas || [];
+    
+    // Mostra músicas atuais
+    let mensagemMusicas = 'Músicas atuais:\n';
+    if (musicasAtuais.length === 0) {
+      mensagemMusicas += 'Nenhuma música cadastrada\n\n';
+    } else {
+      musicasAtuais.forEach((m, index) => {
+        mensagemMusicas += `${index + 1}. ${m.nome} - ${m.artista}\n`;
+      });
+      mensagemMusicas += '\n';
+    }
+    
+    mensagemMusicas += 'O que deseja fazer?\n1. Adicionar música\n2. Editar música\n3. Remover música\n4. Cancelar';
+    
+    const opcao = prompt(mensagemMusicas);
+    
+    switch(opcao) {
+      case '1':
+        adicionarMusica(i);
+        break;
+      case '2':
+        editarMusica(i);
+        break;
+      case '3':
+        removerMusica(i);
+        break;
+      case '4':
+        // Cancelar - não faz nada
+        break;
+      default:
+        alert('Opção inválida!');
+    }
+  }
+
+  function adicionarMusica(i) {
+    const nome = prompt("Nome da música:");
+    const artista = prompt("Artista:");
+    
+    if (nome && artista) {
+      if (!eventos[i].musicas) {
+        eventos[i].musicas = [];
+      }
+      
+      eventos[i].musicas.push({
+        nome: nome.trim(),
+        artista: artista.trim()
+      });
+      
+      // Atualiza também nos eventos publicados se estiver publicado
+      const indexPublicado = eventosPublicados.findIndex(ep => ep.id === i);
+      if (indexPublicado !== -1) {
+        eventosPublicados[indexPublicado].musicas = [...eventos[i].musicas];
+      }
+      
+      salvarEventos();
+      carregarEventos();
+      alert("Música adicionada com sucesso!");
+    } else {
+      alert("Operação cancelada. Nome e artista são obrigatórios.");
+    }
+  }
+
+  function editarMusica(i) {
+    const musicas = eventos[i].musicas || [];
+    
+    if (musicas.length === 0) {
+      alert("Não há músicas para editar.");
+      return;
+    }
+    
+    let lista = 'Selecione a música para editar:\n';
+    musicas.forEach((m, index) => {
+      lista += `${index + 1}. ${m.nome} - ${m.artista}\n`;
+    });
+    
+    const selecao = prompt(lista);
+    const indexMusica = parseInt(selecao) - 1;
+    
+    if (indexMusica >= 0 && indexMusica < musicas.length) {
+      const musica = musicas[indexMusica];
+      const novoNome = prompt("Novo nome da música:", musica.nome);
+      const novoArtista = prompt("Novo artista:", musica.artista);
+      
+      if (novoNome && novoArtista) {
+        eventos[i].musicas[indexMusica] = {
+          nome: novoNome.trim(),
+          artista: novoArtista.trim()
+        };
+        
+        // Atualiza também nos eventos publicados se estiver publicado
+        const indexPublicado = eventosPublicados.findIndex(ep => ep.id === i);
+        if (indexPublicado !== -1) {
+          eventosPublicados[indexPublicado].musicas = [...eventos[i].musicas];
+        }
+        
+        salvarEventos();
+        carregarEventos();
+        alert("Música atualizada com sucesso!");
+      } else {
+        alert("Edição cancelada. Nome e artista são obrigatórios.");
+      }
+    } else {
+      alert("Seleção inválida!");
+    }
+  }
+
+  function removerMusica(i) {
+    const musicas = eventos[i].musicas || [];
+    
+    if (musicas.length === 0) {
+      alert("Não há músicas para remover.");
+      return;
+    }
+    
+    let lista = 'Selecione a música para remover:\n';
+    musicas.forEach((m, index) => {
+      lista += `${index + 1}. ${m.nome} - ${m.artista}\n`;
+    });
+    
+    const selecao = prompt(lista);
+    const indexMusica = parseInt(selecao) - 1;
+    
+    if (indexMusica >= 0 && indexMusica < musicas.length) {
+      const confirmacao = confirm(`Tem certeza que deseja remover a música "${musicas[indexMusica].nome}"?`);
+      if (confirmacao) {
+        eventos[i].musicas.splice(indexMusica, 1);
+        
+        // Atualiza também nos eventos publicados se estiver publicado
+        const indexPublicado = eventosPublicados.findIndex(ep => ep.id === i);
+        if (indexPublicado !== -1) {
+          eventosPublicados[indexPublicado].musicas = [...eventos[i].musicas];
+        }
+        
+        salvarEventos();
+        carregarEventos();
+        alert("Música removida com sucesso!");
+      }
+    } else {
+      alert("Seleção inválida!");
+    }
+  }
+
+  function excluirEvento(i) {
+    const tituloEvento = eventos[i].titulo || 'Evento sem título';
+    const confirmacao = confirm(`Tem certeza que deseja excluir o evento "${tituloEvento}"?`);
+    if (confirmacao) {
+      // Remove também dos eventos publicados se estiver publicado
+      eventosPublicados = eventosPublicados.filter(ep => ep.id !== i);
+      eventos.splice(i, 1);
+      salvarEventos();
+      carregarEventos();
+    }
+  }
+
+  carregarEventos();
+</script>
+  <footer>
+    &copy; 2025 𝄞Somelier
+  </footer>
+</body>
+</html>

@@ -1,0 +1,164 @@
+/* Container geral */
+.eventos-container { 
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.eventos-container h2 {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-size: 1.5rem !important;
+}
+
+/* Card do evento */
+.evento-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border-left: 4px solid #d4af37; 
+  transition: all 0.3s ease;
+}
+
+.evento-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+/* Informações do evento */
+.evento-info h3 {
+  color: var(--navy-deep);
+  margin-bottom: 0.75rem;
+  font-size: 2.3rem;
+}
+
+.evento-data, .evento-descricao {
+   color: var(--navy-light);
+  margin-bottom: 0.5rem;
+  font-size: 1.3rem;
+}
+
+.evento-tag {
+  display: inline-block;
+  background: #d4af37;
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Botões discretos estilo link, pequenos e elegantes - DENTRO DA CAIXA AZUL */
+.evento-botoes-discretos {
+  display: flex;
+  justify-content: flex-end;  
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--navy-deep, #1a365d); /* Azul escuro */
+  border-radius: 8px;
+  margin-top: 15px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.evento-botoes-discretos .btn-pequeno {
+  all: unset;
+  cursor: pointer;
+  color: white; /* Texto branco para contraste com o azul */
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.evento-botoes-discretos .btn-pequeno:focus,
+.evento-botoes-discretos .btn-pequeno:active {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.5); /* Dourado no focus */
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.evento-botoes-discretos .btn-pequeno:hover {
+  color: #d4af37; /* Dourado no hover */
+  background: rgba(255, 255, 255, 0.05);
+}
+
+
+/* Estilos para sistema de publicação */
+.evento-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.status-evento {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-evento.rascunho {
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeaa7;
+}
+
+.status-evento.publicado {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.btn-publicar {
+  background: #28a745 !important;
+  color: white !important;
+}
+
+.btn-publicar:hover {
+  background: #218838 !important;
+}
+
+.btn-despublicar {
+  background: #ffc107 !important;
+  color: #212529 !important;
+}
+
+.btn-despublicar:hover {
+  background: #e0a800 !important;
+}
+
+.mensagem-publicado {
+  background: #d4edda;
+  color: #155724;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin-top: 15px;
+  border: 1px solid #c3e6cb;
+}
+
+.mensagem-rascunho {
+  background: #fff3cd;
+  color: #856404;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin-top: 15px;
+  border: 1px solid #ffeaa7;
+}
+
+.mensagem-publicado a {
+  color: #155724;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.mensagem-publicado a:hover {
+  color: #0f4018;
+}

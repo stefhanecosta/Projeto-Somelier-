@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - 𝄞Somelier</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/componente.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header>
+  <h1>Cadastro de eventos</h1>
+</header>
+
+<div class="nav-buttons">
+  <button class="btn-nav btn-eventos" onclick="window.location.href='detalhes-eventos.html'">Eventos</button>
+  <button class="btn-nav btn-sair" onclick="sair()">Sair</button>
+</div>
+
+<main class="dashboard-container">
+  <h2>Cadastrar novo evento</h2>
+
+  <form id="eventoForm">
+    <label for="titulo">Título do Evento:</label>
+    <input type="text" id="titulo" required placeholder="Digite o título">
+
+    <label for="data">Data e Hora:</label>
+    <input type="datetime-local" id="data" required>
+
+    <label for="categoria">Categoria:</label>
+    <select id="categoria" required>
+      <option value="">Selecione...</option>
+      <option value="Jazz">Jazz</option>
+      <option value="Clássico">Clássico</option>
+      <option value="Rock">Rock</option>
+      <option value="MPB">MPB</option>
+      <option value="Pop">Pop</option>
+    </select>
+
+    <label for="descricao">Descrição do evento:</label>
+    <textarea id="descricao" rows="4" required placeholder="Digite a descrição ou local do evento"></textarea>
+
+    <!-- SEÇÃO DE MÚSICAS -->
+    <div class="secao-musicas">
+      <label>Músicas do Repertório:</label>
+      <div id="lista-musicas-temporaria" class="lista-musicas">
+        <!-- Músicas serão adicionadas aqui dinamicamente -->
+      </div>
+
+      <div class="adicionar-musica">
+        <div class="campos-musica">
+          <input type="text" id="nomeMusica" placeholder="Nome da música" class="campo-musica">
+          <input type="text" id="artistaMusica" placeholder="Artista" class="campo-musica">
+        </div>
+        <button type="button" onclick="adicionarMusicaTemp()" class="btn-adicionar-musica">+ Adicionar Música</button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-criar">Cadastrar Evento</button>
+  </form>
+
+  <p id="mensagem" class="mensagem-sucesso"></p>
+</main>
+
+<script>
+  const form = document.getElementById('eventoForm');
+  const mensagem = document.getElementById('mensagem');
+  let musicasTemporarias = [];
+
+  function adicionarMusicaTemp() {
+    const nome = document.getElementById('nomeMusica').value.trim();
+    const artista = document.getElementById('artistaMusica').value.trim();
+
+    if (!nome || !artista) {
+      alert('Por favor, preencha o nome da música e o artista!');
+      return;
+    }
+
+    const musica = {
+      nome: nome,
+      artista: artista
+    };
+
+    musicasTemporarias.push(musica);
+    atualizarListaMusicas();
+    
+    // Limpar campos
+    document.getElementById('nomeMusica').value = '';
+    document.getElementById('artistaMusica').value = '';
+  }
+
+  function atualizarListaMusicas() {
+    const lista = document.getElementById('lista-musicas-temporaria');
+    lista.innerHTML = '';
+
+    if (musicasTemporarias.length === 0) {
+      lista.innerHTML = '<p class="nenhuma-musica">Nenhuma música adicionada ainda</p>';
+      return;
+    }
+
+    // Mostra contador de músicas
+    const contador = document.createElement('div');
+    contador.className = 'contador-musicas';
+    contador.innerHTML = `<strong>${musicasTemporarias.length} música${musicasTemporarias.length !== 1 ? 's' : ''} adicionada${musicasTemporarias.length !== 1 ? 's' : ''}</strong>`;
+    lista.appendChild(contador);
+
+    musicasTemporarias.forEach((musica, index) => {
+      const item = document.createElement('div');
+      item.className = 'item-musica';
+      item.innerHTML = `
+        <span class="info-musica">🎵 ${musica.nome} - ${musica.artista}</span>
+        <button type="button" onclick="removerMusica(${index})" class="btn-remover-musica">✕</button>
+      `;
+      lista.appendChild(item);
+    });
+
+    // Alerta visual se tiver menos de 2 músicas
+    if (musicasTemporarias.length < 2) {
+      const alerta = document.createElement('div');
+      alerta.className = 'alerta-minimo';
+      alerta.innerHTML = '⚠️ Adicione pelo menos <strong>2 músicas</strong> para criar o evento';
+      lista.appendChild(alerta);
+    }
+  }
+
+  function removerMusica(index) {
+    musicasTemporarias.splice(index, 1);
+    atualizarListaMusicas();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    // VALIDAÇÃO: Verifica se tem pelo menos 2 músicas
+    if (musicasTemporarias.length < 2) {
+      alert('❌ É necessário cadastrar pelo menos 2 músicas para criar um evento!');
+      return;
+    }
+
+    const evento = {
+      titulo: document.getElementById('titulo').value,
+      data: document.getElementById('data').value,
+      categoria: document.getElementById('categoria').value,
+      descricao: document.getElementById('descricao').value,
+      musicas: [...musicasTemporarias]
+    };
+
+    console.log('Evento a ser salvo:', evento);
+
+    let eventos = JSON.parse(localStorage.getItem('eventos')) || [];
+    eventos.push(evento);
+    localStorage.setItem('eventos', JSON.stringify(eventos));
+
+    // Resetar formulário
+    form.reset();
+    musicasTemporarias = [];
+    atualizarListaMusicas();
+    
+    mensagem.textContent = '✅ Evento cadastrado com sucesso!';
+    
+    setTimeout(() => {
+      mensagem.textContent = '';
+    }, 3000);
+  });
+
+  function sair() {
+    window.location.href = 'index.html';
+  }
+
+  // Inicializar lista vazia
+  atualizarListaMusicas();
+</script>
+
+</body>
+</html>

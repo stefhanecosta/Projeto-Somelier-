@@ -1,0 +1,315 @@
+/* ======= CONTAINER GERAL ======= */
+.form-section {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 50px;
+  padding: 50px 0;
+  background: #f7f8fa;
+}
+
+/* ======= TÍTULO LATERAL ======= */
+.form-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0d1b2a;
+  text-align: right;
+  line-height: 1.3;
+  border-right: 3px solid #d4af37;
+  padding-right: 25px;
+}
+
+/* ======= CARD DO FORMULÁRIO ======= */
+.form-card {
+  background: #fff;
+  padding: 40px 50px;
+  border-radius: 18px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+  width: 500px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* ======= CAMPOS ======= */
+.form-card label {
+  display: block;
+  font-weight: 600;
+  color: #0d1b2a;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+.form-card input,
+.form-card select,
+.form-card textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #e5e5e5;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  background: #fafafa;
+  color: #0d1b2a;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
+  outline: none;
+  border-color: #d4af37;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+/* ======= BOTÃO ======= */
+.btn-submit {
+  display: inline-block;
+  background: #0d1b2a;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  margin-top: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.btn-submit:hover {
+  background: #d4af37;
+  color: #0d1b2a;
+  transform: translateY(-2px);
+}
+
+
+/* --- LINKS DE NAVEGAÇÃO (EVENTOS | SAIR) --- */
+.nav-buttons {
+  display: flex;
+  justify-content: flex-end;  
+  align-items: center;
+  gap: 10px;
+  padding: 12px 30px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+
+.btn-nav {
+  all: unset;
+  cursor: pointer;
+  color: var(--navy-deep);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: color 0.3s ease;
+
+}
+  
+
+
+.btn-nav:focus,
+.btn-nav:active {
+  outline: none;
+  box-shadow: none;
+  background: transparent ;
+}
+
+.btn-nav:hover {
+  color: #d4af37;
+}
+
+
+/* --- DESCRIÇÃO --- */
+#descricao {
+  width: 100%;      
+  max-width: 600px; 
+  height: 150px;    
+  resize: vertical; 
+}
+
+
+#descricao:focus {
+  outline: none; 
+  border-color: #d4af37; 
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); 
+  background: #fff; 
+  caret-color: #d4af37; 
+}
+
+/* Estilos para a seção de músicas */
+.secao-musicas {
+  margin: 20px 0;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  border: 1px solid #e9ecef;
+}
+
+.secao-musicas label {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 15px;
+  display: block;
+  font-size: 1rem;
+}
+
+.lista-musicas {
+  margin: 15px 0;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background: white;
+  padding: 10px;
+}
+
+.item-musica {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: white;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border: 1px solid #e9ecef;
+  transition: background-color 0.2s;
+}
+
+.item-musica:hover {
+  background: #f8f9fa;
+}
+
+.info-musica {
+  flex: 1;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.btn-remover-musica {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: background-color 0.2s;
+}
+
+.btn-remover-musica:hover {
+  background: #c82333;
+}
+
+.adicionar-musica {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px dashed #dee2e6;
+}
+
+.campos-musica {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.campo-musica {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.campo-musica:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.campo-musica.pequeno {
+  flex: 0.3;
+  min-width: 100px;
+}
+
+.btn-adicionar-musica {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-adicionar-musica:hover {
+  background: #218838;
+}
+
+.nenhuma-musica {
+  color: #6c757d;
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border: 1px dashed #dee2e6;
+}
+
+/* Labels dos campos de música */
+.campos-musica::before {
+  content: "Nome da música";
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+/* Estilos para validação de músicas */
+.contador-musicas {
+  background: #e7f3ff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  text-align: center;
+  border-left: 4px solid #007bff;
+}
+
+.contador-musicas strong {
+  color: #0056b3;
+}
+
+.alerta-minimo {
+  background: #fff3cd;
+  color: #856404;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-top: 10px;
+  text-align: center;
+  border: 1px solid #ffeaa7;
+  font-size: 0.9rem;
+}
+
+.alerta-minimo strong {
+  color: #856404;
+}
+
+/* Destaque visual quando tiver menos de 2 músicas */
+.secao-musicas:has(.alerta-minimo) {
+  border: 2px solid #ffc107;
+  background: #fffdf7;
+}
+
+
+
+
